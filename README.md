@@ -131,4 +131,4 @@ Change it any time with `crew config permissions on` or `crew config permissions
 
 MIT. Bug reports and ideas are welcome as [GitHub issues](https://github.com/pasindu-premachandra/crewrota/issues).
 
-Status: Stable (2.1.1).
+Status: Stable (2.1.2).

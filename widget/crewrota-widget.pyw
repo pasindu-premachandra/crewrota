@@ -2,18 +2,21 @@ import argparse
 import calendar
 import json
 import os
+import struct
 import subprocess
 import sys
 import threading
 import time
 import tkinter as tk
 import webbrowser
+import zlib
 from pathlib import Path
 from tkinter import font
 
 WINDOWS = sys.platform == "win32"
 if WINDOWS:
     import ctypes
+    from ctypes import wintypes
 
 STALE_AFTER = 6 * 3600
 WEEK = 7 * 24 * 3600
@@ -22,6 +25,7 @@ CLOSE_CHECK_MS = 1000
 TOKEN_SCAN_SECONDS = 30
 TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 MUSIC_URL = "https://www.youtube.com/watch?v=tRsQsTMvPNg"
+CARD_W, CARD_H = 1200, 630
 
 BG = "#16181d"
 FG = "#e6e9ef"
@@ -121,6 +125,10 @@ def read_label(rows, now):
     newest = max(times)
     same_day = time.localtime(newest)[:3] == time.localtime(now)[:3]
     return time.strftime("read %H:%M" if same_day else "read %a %H:%M", time.localtime(newest))
+
+
+def day_label(t):
+    return f"{time.strftime('%a', t)} {t.tm_mday} {time.strftime('%b', t)}"
 
 
 def compact(n):
@@ -240,6 +248,85 @@ def start_position(root, width, position_file):
     return root.winfo_screenwidth() - width - 16, 16
 
 
+if WINDOWS:
+    user32, gdi32, kernel32 = ctypes.windll.user32, ctypes.windll.gdi32, ctypes.windll.kernel32
+    for function, result, arguments in (
+        (user32.GetDC, wintypes.HDC, [wintypes.HWND]),
+        (user32.ReleaseDC, ctypes.c_int, [wintypes.HWND, wintypes.HDC]),
+        (user32.PrintWindow, wintypes.BOOL, [wintypes.HWND, wintypes.HDC, wintypes.UINT]),
+        (user32.OpenClipboard, wintypes.BOOL, [wintypes.HWND]),
+        (user32.SetClipboardData, wintypes.HANDLE, [wintypes.UINT, wintypes.HANDLE]),
+        (user32.RegisterClipboardFormatW, wintypes.UINT, [wintypes.LPCWSTR]),
+        (gdi32.CreateCompatibleDC, wintypes.HDC, [wintypes.HDC]),
+        (gdi32.CreateCompatibleBitmap, wintypes.HBITMAP, [wintypes.HDC, ctypes.c_int, ctypes.c_int]),
+        (gdi32.SelectObject, wintypes.HGDIOBJ, [wintypes.HDC, wintypes.HGDIOBJ]),
+        (gdi32.GetDIBits, ctypes.c_int, [wintypes.HDC, wintypes.HBITMAP, wintypes.UINT, wintypes.UINT, ctypes.c_void_p, ctypes.c_void_p, wintypes.UINT]),
+        (gdi32.DeleteObject, wintypes.BOOL, [wintypes.HGDIOBJ]),
+        (gdi32.DeleteDC, wintypes.BOOL, [wintypes.HDC]),
+        (kernel32.GlobalAlloc, wintypes.HGLOBAL, [wintypes.UINT, ctypes.c_size_t]),
+        (kernel32.GlobalLock, ctypes.c_void_p, [wintypes.HGLOBAL]),
+        (kernel32.GlobalUnlock, wintypes.BOOL, [wintypes.HGLOBAL]),
+    ):
+        function.restype, function.argtypes = result, arguments
+
+
+# PrintWindow with PW_RENDERFULLCONTENT (2) draws the window even under others; GetDIBits returns top-down BGRA.
+def capture(hwnd, w, h):
+    screen = user32.GetDC(hwnd)
+    memory = gdi32.CreateCompatibleDC(screen)
+    bitmap = gdi32.CreateCompatibleBitmap(screen, w, h)
+    old = gdi32.SelectObject(memory, bitmap)
+    ok = user32.PrintWindow(hwnd, memory, 2)
+    gdi32.SelectObject(memory, old)
+    pixels = ctypes.create_string_buffer(w * h * 4)
+    info = ctypes.create_string_buffer(struct.pack("<IiiHHIIiiII", 40, w, -h, 1, 32, 0, 0, 0, 0, 0, 0))
+    gdi32.GetDIBits(memory, bitmap, 0, h, pixels, info, 0)
+    gdi32.DeleteObject(bitmap)
+    gdi32.DeleteDC(memory)
+    user32.ReleaseDC(hwnd, screen)
+    if not ok:
+        raise OSError("PrintWindow failed")
+    return pixels.raw
+
+
+# order picks the channels out of BGRA: (2, 1, 0) gives RGB rows for the PNG, (0, 1, 2) BGR rows for CF_DIB.
+def pixel_rows(raw, w, h, order):
+    out = bytearray(w * h * 3)
+    for i, j in enumerate(order):
+        out[i::3] = raw[j::4]
+    return [bytes(out[r * w * 3:(r + 1) * w * 3]) for r in range(h)]
+
+
+def png_bytes(rows, w):
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    header = struct.pack(">IIBBBBB", w, len(rows), 8, 2, 0, 0, 0)
+    pixels = zlib.compress(b"".join(b"\0" + row for row in rows), 9)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b"")
+
+
+def dib_bytes(rows, w):
+    pad = b"\0" * (-w * 3 % 4)
+    header = struct.pack("<IiiHHIIiiII", 40, w, len(rows), 1, 24, 0, 0, 2835, 2835, 0, 0)
+    return header + b"".join(row + pad for row in reversed(rows))
+
+
+# No owner window: a Tk window as owner adds an empty text format when Tk renders its own clipboard on exit.
+def copy_image(dib, png):
+    if not user32.OpenClipboard(None):
+        raise OSError("clipboard busy")
+    try:
+        user32.EmptyClipboard()
+        for kind, data in ((8, dib), (user32.RegisterClipboardFormatW("PNG"), png)):  # 8 is CF_DIB
+            handle = kernel32.GlobalAlloc(0x0002, len(data))  # GMEM_MOVEABLE
+            ctypes.memmove(kernel32.GlobalLock(handle), data, len(data))
+            kernel32.GlobalUnlock(handle)
+            if not user32.SetClipboardData(kind, handle):
+                raise OSError("clipboard write failed")
+    finally:
+        user32.CloseClipboard()
+
+
 class Widget:
     def __init__(self, args):
         self.home = Path(args.home)
@@ -267,11 +354,16 @@ class Widget:
         self.canvas = tk.Canvas(self.root, width=self.width, bg=BG, highlightthickness=0)
         self.canvas.pack()
         self.warming = None
+        self.sharing = None
+        self.notice = None
+        self.notice_job = None
         self.newest = 0
         self.tokens = TodayTokens(self.home, self.config)
         self.token_scans = 0
         self.hovered = None
         self.menu = tk.Menu(self.root, tearoff=0)
+        self.menu.add_command(label="Share usage...", command=self.share)
+        self.menu.add_separator()
         self.menu.add_command(label="Warm up all", command=self.warm_up)
         self.menu.add_command(label="Refresh", command=self.draw)
         self.menu.add_command(label="Quit", command=self.root.destroy)
@@ -279,9 +371,10 @@ class Widget:
         self.canvas.bind("<B1-Motion>", self.drag)
         self.canvas.bind("<ButtonRelease-1>", self.save_position)
         self.canvas.bind("<Button-3>", lambda event: self.menu.tk_popup(event.x_root, event.y_root))
-        for tag in ("music", "warm"):
+        for tag in ("share", "music", "warm"):
             self.canvas.tag_bind(tag, "<Enter>", lambda event, tag=tag: self.hover(tag))
             self.canvas.tag_bind(tag, "<Leave>", lambda event: self.hover(None))
+        self.canvas.tag_bind("share", "<Button-1>", lambda event: self.share())
         self.canvas.tag_bind("music", "<Button-1>", lambda event: webbrowser.open(MUSIC_URL))
         self.canvas.tag_bind("warm", "<Button-1>", lambda event: self.warm_up())
         x, y = start_position(self.root, self.width, self.position_file)
@@ -312,7 +405,7 @@ class Widget:
     def paint_buttons(self):
         c = self.canvas
         c.configure(cursor="hand2" if self.hovered else "")
-        for tag in ("music", "warm"):
+        for tag in ("share", "music", "warm"):
             on = self.hovered == tag
             c.itemconfigure(f"{tag}-box", fill=HOVER_FILL if on else SURFACE, outline=HOVER_LINE if on else LINE)
             c.itemconfigure(f"{tag}-icon", fill=FG if on else MUTED)
@@ -331,7 +424,10 @@ class Widget:
         rows = load_rows(self.home, self.config, now)
         c.create_text(px(12), px(13), text="crewrota", anchor="w", font=self.title_font, fill=FG)
         status = "warming up..." if self.warming else read_label(rows, now)
-        c.create_text(w - px(44), px(14), text=status, anchor="e", font=self.small_font, fill=FG if self.warming else MUTED)
+        colour = FG if self.warming else MUTED
+        if self.notice:
+            status, colour = self.notice
+        c.create_text(w - px(44), px(14), text=status, anchor="e", font=self.small_font, fill=colour)
         bx, by = w - px(34), px(4)
         self.draw_button("warm", bx, by)
         bolt = (12, 4, 6, 12, 10, 12, 9, 18, 15, 9, 11, 9)
@@ -384,8 +480,13 @@ class Widget:
         if self.token_scans:
             c.create_rectangle(x, top + px(11), x + px(1), top + px(22), fill=LINE, outline="")
             c.create_text(x + px(9), middle, text=f"{compact(self.tokens.output)} out", anchor="w", font=self.small_font, fill=MUTED)
-        c.create_text(w - px(44), middle, text=time.strftime("%H:%M"), anchor="e", font=self.name_font, fill=FG, tags="clock")
-        bx, by = w - px(34), top + px(6)
+        c.create_text(w - px(69), middle, text=time.strftime("%H:%M"), anchor="e", font=self.name_font, fill=FG, tags="clock")
+        bx, by = w - px(59), top + px(6)
+        self.draw_button("share", bx, by)
+        for x0, y0, x1, y1 in ((6, 9, 7, 17), (14, 9, 15, 17), (6, 16, 15, 17), (6, 9, 8, 10), (13, 9, 15, 10), (10, 6, 11, 13)):
+            c.create_rectangle(bx + px(x0), by + px(y0), bx + px(x1), by + px(y1), fill=MUTED, outline="", tags=("share", "share-icon"))
+        c.create_polygon(bx + px(10.5), by + px(3), bx + px(7), by + px(6.5), bx + px(14), by + px(6.5), fill=MUTED, outline="", tags=("share", "share-icon"))
+        bx = w - px(34)
         self.draw_button("music", bx, by)
         for shape, x0, y0, x1, y1 in (
             (c.create_rectangle, 9, 5, 17, 7),
@@ -411,6 +512,112 @@ class Widget:
             return
         self.warming = None
         self.draw()
+
+    # Shows a short message in the header status slot, where "warming up..." goes.
+    def notify(self, text, colour, ms):
+        if self.notice_job:
+            self.root.after_cancel(self.notice_job)
+        self.notice = (text, colour)
+        self.notice_job = self.root.after(ms, self.clear_notice)
+        self.draw()
+
+    def clear_notice(self):
+        self.notice = self.notice_job = None
+        self.draw()
+
+    def share(self):
+        if self.sharing:
+            return
+        if not self.token_scans:
+            self.notify("still counting", FG, 3000)
+            return
+        rows = load_rows(self.home, self.config, time.time())
+        n = len(rows)
+        text = f"My Claude Code crew on {day_label(time.localtime())}: {compact(self.tokens.total)} tokens ({compact(self.tokens.output)} out) across {n} member{'' if n == 1 else 's'}. crewrota.pasindug.com"
+        path = self.home / "share" / time.strftime("crewrota-%Y-%m-%d")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.with_suffix(".txt").write_text(text, encoding="utf-8")
+            if not WINDOWS:
+                self.root.clipboard_clear()
+                self.root.clipboard_append(text)
+                self.notify("text copied", GREEN, 4000)
+                return
+            self.sharing = tk.Toplevel(self.root)
+            canvas = self.draw_card(self.sharing, rows)
+        except Exception:
+            self.finish_share(False)
+            return
+        self.root.after(500, self.save_card, canvas, path, True)
+
+    # An off-screen window captures black, so the card window sits invisible on screen until it has been shown 500 ms.
+    def save_card(self, canvas, path, retry):
+        try:
+            raw = capture(canvas.winfo_id(), CARD_W, CARD_H)
+            if raw.count(0) >= len(raw) * 3 // 4:  # all black: not painted yet
+                if retry:
+                    self.root.after(500, self.save_card, canvas, path, False)
+                    return
+                raise OSError("card captured black")
+            png = png_bytes(pixel_rows(raw, CARD_W, CARD_H, (2, 1, 0)), CARD_W)
+            path.with_suffix(".png").write_bytes(png)
+            copy_image(dib_bytes(pixel_rows(raw, CARD_W, CARD_H, (0, 1, 2)), CARD_W), png)
+        except Exception:
+            self.finish_share(False)
+            return
+        self.finish_share(True)
+
+    def finish_share(self, ok):
+        if self.sharing:
+            self.sharing.destroy()
+            self.sharing = None
+        self.notify("card copied" if ok else "share failed", GREEN if ok else RED, 4000)
+
+    # Open Design's V3 "crew manifest" card, in px with negative font sizes so it is 1200 x 630 at any display scale.
+    def draw_card(self, top, rows):
+        top.overrideredirect(True)
+        top.attributes("-alpha", 0.0)
+        top.geometry(f"+{self.root.winfo_x()}+{self.root.winfo_y()}")
+        c = tk.Canvas(top, width=CARD_W, height=CARD_H, bg=BG, highlightthickness=0)
+        c.pack()
+        c.create_rectangle(40, 40, 1160, 590, fill=LINE, outline="")
+        c.create_rectangle(42, 42, 1158, 588, fill=SURFACE, outline="")
+        for y in range(70, 560, 20):
+            c.create_rectangle(799, y, 801, min(y + 10, 560), fill=LINE, outline="")
+        for y in (20, 570):
+            c.create_oval(780, y, 820, y + 40, fill=BG, outline=LINE, width=2)
+        c.create_rectangle(780, 18, 820, 42, fill=BG, outline="")
+        c.create_rectangle(780, 588, 820, 612, fill=BG, outline="")
+
+        c.create_text(80, 98, text="crewrota", anchor="w", font=("Segoe UI Semibold", -40), fill=FG)
+        c.create_text(760, 98, text="CREW MANIFEST", anchor="e", font=("Segoe UI Semibold", -20), fill=MUTED)
+        c.create_rectangle(80, 136, 760, 138, fill=LINE, outline="")
+        c.create_text(300, 172, text="5h", anchor="w", font=("Segoe UI", -22), fill=MUTED)
+        c.create_text(552, 172, text="week", anchor="w", font=("Segoe UI", -22), fill=MUTED)
+        pitch = min(72, 288 // max(len(rows), 1))  # four rows fit at 72; more rows share the same height
+        k = pitch / 72
+        bar = max(4, round(12 * k))
+        for i, row in enumerate(rows):
+            y, stale = 186 + i * pitch + pitch // 2, row["stale"]
+            c.create_text(80, y, text=f"{i + 1:02}", anchor="w", font=("Consolas", -round(22 * k)), fill=dim(MUTED, stale))
+            c.create_text(124, y, text=row["label"], anchor="w", font=("Segoe UI Semibold", -round(32 * k)), fill=dim(FG, stale))
+            for x, right, pct in ((300, 516, row["five"]), (552, 760, row["week"])):
+                c.create_rectangle(x, y - bar // 2, x + 140, y - bar // 2 + bar, fill=dim(LINE, stale), outline="")
+                if pct:
+                    c.create_rectangle(x, y - bar // 2, x + max(1, round(140 * min(pct, 100) / 100)), y - bar // 2 + bar, fill=dim(bar_colour(pct), stale), outline="")
+                c.create_text(right, y, text="?" if pct is None else f"{pct}%", anchor="e", font=("Segoe UI Semibold", -round(28 * k)), fill=dim(FG, stale))
+            c.create_rectangle(80, y + pitch // 2, 760, y + pitch // 2 + 1, fill=LINE, outline="")
+        c.create_text(80, 540, text="crewrota.pasindug.com", anchor="w", font=("Segoe UI Semibold", -24), fill=FG)
+        c.create_text(760, 540, text="my Claude Code crew", anchor="e", font=("Segoe UI", -24), fill=MUTED)
+
+        c.create_text(840, 98, text=day_label(time.localtime()), anchor="w", font=("Segoe UI Semibold", -28), fill=FG)
+        c.create_rectangle(840, 136, 1120, 138, fill=LINE, outline="")
+        c.create_text(840, 172, text="TOKENS USED", anchor="w", font=("Segoe UI Semibold", -20), fill=MUTED)
+        c.create_text(836, 232, text=compact(self.tokens.total), anchor="w", font=("Segoe UI Semibold", -76), fill=FG)
+        c.create_text(840, 290, text="incl. cache", anchor="w", font=("Segoe UI", -24), fill=MUTED)
+        c.create_text(840, 324, text=f"{compact(self.tokens.output)} out", anchor="w", font=("Segoe UI Semibold", -24), fill=FG)
+        c.create_text(840, 540, text="npm i -g crewrota", anchor="w", font=("Consolas", -22), fill=BLUE)
+        return c
 
     def start_drag(self, event):
         self.offset = (event.x, event.y)
