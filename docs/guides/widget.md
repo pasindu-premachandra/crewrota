@@ -1,6 +1,6 @@
 ---
 title: "Keep usage on your desktop with the widget"
-description: "Open the crewrota widget, a small always-on-top window with every member's usage bars, today's tokens and a warm-up button; close it, or open it at login on Windows."
+description: "Open the crewrota widget, a small always-on-top window with every member's usage bars, today's tokens, a warm-up button and a share button; close it, or open it at login on Windows."
 sidebar:
   order: 5
 ---
@@ -33,7 +33,7 @@ Drag it anywhere; it remembers its place.
 - **The age of the readings** in the title row, as `read HH:MM` for the newest reading, or `no readings yet`.
 - **Dimmed rows** for a member whose last reading is more than 6 hours old.
 - **Today's tokens** across the crew in the footer, summed from every member's session transcripts, with the output tokens beside them.
-- **The clock**, a **music** button that opens a coding-music stream on YouTube, and a **bolt** button.
+- **The clock**, a **share** button, a **music** button that opens a coding-music stream on YouTube, and a **bolt** button.
 
 It only reads: the bars come from each member's `quota.json`, the same file `crew quota` and `crew list` read.
 It redraws every 30 seconds, and at once when a newer reading lands.
@@ -44,10 +44,27 @@ The bolt button, or **Warm up all** in the right-click menu, runs `crew warmup`.
 That sends each member one short Haiku message, which starts its 5-hour window if none is running; it is the only crewrota command that sends a message.
 The title row shows `warming up...` until it is done.
 
+## Share your crew's usage
+
+The share button in the footer, left of the music button, or **Share usage...** in the right-click menu, draws a 1200 x 630 card of your crew (since 2.1.2).
+The card shows each member, numbered, with its name and its 5-hour and week bars, the date, and the tokens used that day with `incl. cache` and the output tokens under the total.
+It shows member names as they are, so name your members with that in mind before you post one.
+
+| Platform | What one click does |
+|---|---|
+| Windows | Copies the card to the clipboard as an image, saves it as `share/crewrota-YYYY-MM-DD.png` with a one-line caption beside it as `share/crewrota-YYYY-MM-DD.txt`, and the title row shows `card copied` |
+| macOS and Linux | Copies the caption and saves it as `share/crewrota-YYYY-MM-DD.txt`; the title row shows `text copied`. The card comes later |
+
+The caption reads `My Claude Code crew on Mon 30 Nov: 184.3M tokens (920k out) across 3 members. crewrota.pasindug.com`, with your own figures.
+There is one pair of files per day; a second share on the same day replaces it.
+Before the first token count is done, the title row shows `still counting` and nothing is shared; if the card cannot be made, it shows `share failed` and the caption is still saved.
+The card is drawn on your machine with Python's standard library and nothing is uploaded.
+
 ## Right-click menu
 
 | Item | What it does |
 |---|---|
+| Share usage... | Same as the share button |
 | Warm up all | Runs `crew warmup` for every member |
 | Refresh | Redraws from the latest readings |
 | Quit | Closes the widget |
@@ -102,6 +119,7 @@ All in your crew home (`~/.crewrota` by default):
 | `widget.pid` | The widget's process id while it is open |
 | `widget.json` | Its saved position |
 | `widget.close` | Written by `crew widget close` to ask it to quit |
+| `share/` | The cards and captions the share button saves, one pair per day |
 
 ## Related
 
