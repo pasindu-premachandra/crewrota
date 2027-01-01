@@ -1,6 +1,6 @@
 ---
 title: "crew menu and crew run reference"
-description: "Reference for crew (the one-screen menu), crew run and crew <member>: keys, models, efforts, which member starts, the -- rule, the Claude command line and exit codes."
+description: "Reference for the crew menu, crew run and crew <member>: keys, models, efforts, which member starts, the -- rule and exit codes."
 sidebar:
   order: 1
   label: "Menu and run"

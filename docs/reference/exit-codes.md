@@ -1,5 +1,5 @@
 ---
-title: "crewrota exit codes and which commands need a terminal"
+title: "crewrota exit codes and terminal needs"
 description: "What each crewrota exit code means, which commands pass on Claude Code's exit code, which commands need a terminal and what they print without one."
 sidebar:
   order: 11

@@ -1,6 +1,6 @@
 ---
 title: "Your accounts and Anthropic's terms"
-description: "crewrota is for one person running their own Claude subscriptions; each member signs in through Claude Code's own login. Read Anthropic's terms before you use several accounts."
+description: "crewrota is for one person running their own Claude subscriptions. How logins are handled, and the Anthropic terms to read first."
 sidebar:
   order: 4
 ---

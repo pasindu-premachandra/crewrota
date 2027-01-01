@@ -1,6 +1,6 @@
 ---
 title: "Watch your crew's runs on the agents board"
-description: "The agents board from the firstmate skill: how board.js builds it from a lanes file, what each card shows, the five lane states, the --watch refresh and the Markdown version."
+description: "The agents board from the firstmate skill: how board.js builds it, what each card shows, the five lane states, --watch and the Markdown version."
 sidebar:
   order: 2
   label: "Agents board"

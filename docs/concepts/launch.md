@@ -1,6 +1,6 @@
 ---
 title: "What happens when a member launches"
-description: "The steps crewrota takes between crew <member> and Claude Code starting: pick the member, repair links, copy your main setup and the ship's MCP servers, add the status line, build the arguments."
+description: "What crewrota does between crew <member> and Claude Code starting: pick the member, repair links, copy your setup and MCP servers, build the arguments."
 sidebar:
   order: 2
 ---

@@ -1,6 +1,6 @@
 ---
 title: "crew shortcut reference"
-description: "Reference for crew shortcut add, list, set, remove and open: VS Code workspace files that run a crew member in a folder, with a Start Menu entry and hotkey on Windows."
+description: "Reference for crew shortcut add, list, set, remove and open: VS Code workspaces that run a member in a folder, with a hotkey on Windows."
 sidebar:
   order: 5
   label: "Shortcuts"

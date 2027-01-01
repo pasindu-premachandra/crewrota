@@ -1,6 +1,6 @@
 ---
 title: "crewrota architecture: the source map"
-description: "How the crewrota source is laid out: what each module in src/ does, the rule that only claude.ts runs Claude Code and quota-axi, and where the plugin, widget and templates live."
+description: "How the crewrota source is laid out: what each module in src/ does, and where the plugin, the widget and the templates live."
 sidebar:
   order: 1
   label: "Architecture"

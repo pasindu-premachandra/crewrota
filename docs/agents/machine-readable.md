@@ -1,6 +1,6 @@
 ---
-title: "crewrota docs for AI agents and LLMs: llms.txt, Markdown pages and context7"
-description: "Where an agent fetches the crewrota docs as plain Markdown: /llms.txt, /docs/llms.txt, /docs/llms-full.txt, a .md copy of every page, Accept: text/markdown, and the repo's docs folder for context7."
+title: "Docs for AI agents: llms.txt and Markdown"
+description: "Where an agent gets the crewrota docs as plain Markdown: the llms.txt files, a .md copy of every page, Accept: text/markdown and context7."
 sidebar:
   order: 4
   label: "Docs for machines"

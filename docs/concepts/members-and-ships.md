@@ -1,6 +1,6 @@
 ---
 title: "Members, ships and your main setup"
-description: "The model behind crewrota: a member is a Claude Code config folder with one login, a ship is the shared history folders, and your main ~/.claude is linked into every member."
+description: "A member is a Claude Code config folder with one login, a ship is shared history folders, and your main ~/.claude is linked into every member."
 sidebar:
   order: 1
 ---

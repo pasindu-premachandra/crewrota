@@ -1,9 +1,12 @@
 ---
 title: "crewrota FAQ"
-description: "Short answers to what people ask about crewrota: several Claude Code accounts at once, logins, usage limits, sharing history, MCP servers, moving machines, headless runs and removing it."
+description: "Short answers about crewrota: two Claude Code accounts at once, logins, usage limits, shared history, MCP servers, moving computers and removing it."
 sidebar:
   order: 99
   label: "FAQ"
+head:
+  - tag: title
+    content: "crewrota FAQ: Claude Code accounts, logins and limits"
 ---
 
 Short answers, each with a link to the page that has the rest.

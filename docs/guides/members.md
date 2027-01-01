@@ -171,3 +171,4 @@ The member's VS Code shortcuts are removed with it.
 - [Share history between members with a ship](ships.md)
 - [Members, ships and your main setup](../concepts/members-and-ships.md)
 - [Your accounts and Anthropic's terms](../concepts/accounts-and-terms.md)
+- Blog post: [Switch Claude Code accounts without logging out](https://crewrota.pasindug.com/blog/switch-claude-code-accounts-without-logging-out/)

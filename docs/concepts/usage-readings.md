@@ -1,6 +1,6 @@
 ---
 title: "Where usage readings come from"
-description: "How crewrota gets each member's 5-hour and week usage: quota-axi when the menu opens, the status line during a session, and crew warmup, the only command that sends a message."
+description: "How crewrota gets each member's 5-hour and week usage: quota-axi, the status line during a session, and crew warmup, which sends a message."
 sidebar:
   order: 3
 ---

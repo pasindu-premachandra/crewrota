@@ -1,8 +1,9 @@
 ---
-title: "Check every member's usage"
-description: "Read every member's 5-hour and week use with crew quota and the crew menu, start idle windows with crew warmup, and turn the usage check off."
+title: "Check Claude Code usage for every member"
+description: "See how much of its 5-hour and weekly Claude Code usage limits each account has used, with crew quota in the terminal or the crew menu."
 sidebar:
   order: 4
+  label: "Check every member's usage"
 ---
 
 `crew quota` shows every member's 5-hour and week use as bars, and the crew menu shows the same bars above its members.
@@ -112,3 +113,4 @@ See [Files and folders](../reference/files-and-folders.md).
 
 - [Usage commands, in full](../reference/usage.md)
 - [Where usage readings come from](../concepts/usage-readings.md)
+- Blog post: [Check your Claude Fable usage limit at a glance](https://crewrota.pasindug.com/blog/check-claude-fable-usage-limit/)

@@ -1,6 +1,6 @@
 ---
 title: "Use your main setup in every member"
-description: "How every crew member gets the skills, agents, commands, plugins, settings, CLAUDE.md and status line from your main ~/.claude, and what crewrota never changes there."
+description: "How every crew member gets the skills, agents, commands, plugins, settings and CLAUDE.md from your main ~/.claude, which crewrota only reads."
 sidebar:
   order: 9
 ---

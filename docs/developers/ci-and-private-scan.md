@@ -1,6 +1,6 @@
 ---
-title: "crewrota CI, the secret scan and the private scan"
-description: "What crewrota's GitHub Actions run on Windows, macOS and Ubuntu, the gitleaks secret scan, and the private denylist scan behind npm run check:private and the pre-push hook."
+title: "CI, the secret scan and the private scan"
+description: "What crewrota's GitHub Actions run on Windows, macOS and Ubuntu, the gitleaks secret scan, and the private denylist scan before a push."
 sidebar:
   order: 5
   label: "CI and private scan"

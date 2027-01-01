@@ -1,6 +1,6 @@
 ---
 title: "Hand a task to your crew with /firstmate"
-description: "The /firstmate skill in the crewrota Claude Code plugin: install it, what its nine steps do, the task folder, routing rules in crewrota.json, how lanes are dispatched and followed up, and what each failure means."
+description: "The /firstmate skill in the crewrota plugin: install it, its nine steps, the task folder, the routing rules and what each failure means."
 sidebar:
   order: 1
   label: "/firstmate"

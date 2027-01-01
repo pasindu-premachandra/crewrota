@@ -1,6 +1,6 @@
 ---
 title: "How a crewrota release is put together"
-description: "What the repo shows about a crewrota release: the version in package.json and plugin.json, the test that ties them, what the npm package ships and how the plugin is installed."
+description: "What the repo shows about a crewrota release: the version files, the test that ties them, what the npm package ships and how the plugin is installed."
 sidebar:
   order: 6
   label: "Releasing"

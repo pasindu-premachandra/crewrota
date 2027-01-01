@@ -1,6 +1,6 @@
 ---
 title: "Move your crew to a new machine"
-description: "Back up your ships, members, settings, skills and project .claude folders into one zip with crew backup, and bring them back with crew restore. Logins are never in it."
+description: "Back up your ships, members, settings, skills and project .claude folders into one zip, and restore them on a new machine. Logins are never in it."
 sidebar:
   order: 8
 ---
@@ -166,3 +166,4 @@ Without one: `crewrota needs bsdtar to write and read a backup zip (on Linux, in
 - [Backup and restore, every flag and message](../reference/backup-and-restore.md)
 - [Share history between members with a ship](ships.md)
 - [Linux quickstart (beta)](../linux/quickstart.md)
+- Blog post: [Move Claude Code to a new computer](https://crewrota.pasindug.com/blog/move-claude-code-to-a-new-computer/)

@@ -4,6 +4,9 @@ description: "crewrota runs Claude Code as one of your crew members: one Claude 
 sidebar:
   order: 0
   label: "Overview"
+head:
+  - tag: title
+    content: "crewrota docs: guides, commands and reference"
 ---
 
 crewrota is a command line tool that runs Claude Code as one of your crew members.

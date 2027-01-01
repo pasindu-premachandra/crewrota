@@ -1,6 +1,6 @@
 ---
-title: "crew quota, warmup, widget and statusline reference"
-description: "Reference for the usage commands: crew quota and its menubar format, crew warmup, crew widget with close and startup, and crew statusline, with output and exit codes."
+title: "crew quota, warmup and widget reference"
+description: "Reference for the usage commands: crew quota and its menubar format, crew warmup, crew widget and crew statusline, with output and exit codes."
 sidebar:
   order: 3
   label: "Usage"

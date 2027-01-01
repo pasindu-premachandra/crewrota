@@ -1,6 +1,6 @@
 ---
 title: "Share history between members with a ship"
-description: "Create a ship, put members on it so they share history, memory and MCP servers, resume a session across members, and leave, rename, delete or import into a ship."
+description: "Create a ship and put members on it, so they share history, memory and MCP servers and can resume each other's Claude Code sessions."
 sidebar:
   order: 2
 ---
@@ -157,3 +157,4 @@ The ship must exist first (`Ship home doesn't exist. Make it first with: crew sh
 - [Ship commands, in full](../reference/ship.md)
 - [Members, ships and your main setup](../concepts/members-and-ships.md)
 - [Move your crew to a new machine](backup-and-restore.md)
+- Blog post: [Resume a Claude Code session from another account](https://crewrota.pasindug.com/blog/resume-claude-code-session-from-another-account/)

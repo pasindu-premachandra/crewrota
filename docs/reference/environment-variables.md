@@ -1,6 +1,6 @@
 ---
 title: "crewrota environment variables"
-description: "Every environment variable crewrota reads or sets: CREWROTA_HOME, CREW_MEMBER, CREWROTA_BACKUP_PASSWORD, the CREWROTA_ overrides, NO_COLOR, CI and the ones it passes to Claude Code."
+description: "Every environment variable crewrota reads or sets, from CREWROTA_HOME and CREW_MEMBER to the ones it passes to Claude Code."
 sidebar:
   order: 9
   label: "Environment variables"

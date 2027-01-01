@@ -1,6 +1,6 @@
 ---
 title: "Use crewrota from an AI agent"
-description: "How Claude Code or any other coding agent installs and drives crewrota for you: a setup prompt to paste, the commands it may run on its own, what only you can do, what it must never do, the files to read and two worked sessions."
+description: "How a coding agent installs and drives crewrota for you: a setup prompt to paste, what it may run, what only you can do and what it must never do."
 sidebar:
   order: 0
   label: "Agent guide"

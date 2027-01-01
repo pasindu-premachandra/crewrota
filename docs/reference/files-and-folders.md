@@ -1,6 +1,6 @@
 ---
 title: "crewrota files and folders"
-description: "Where crewrota keeps everything on Windows, macOS and Linux: config.json, the crew home tree, member and ship folders, quota.json, a ship's mcp.json, the widget's files and a backup's manifest.json."
+description: "Where crewrota keeps everything on Windows, macOS and Linux: config.json, the crew home, member and ship folders, quota.json and the widget's files."
 sidebar:
   order: 10
   label: "Files and folders"

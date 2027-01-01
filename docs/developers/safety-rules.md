@@ -1,6 +1,6 @@
 ---
 title: "Safety rules for crewrota contributors"
-description: "The hard rules every change to crewrota keeps: no credential reads, the main ~/.claude stays read only, no recursive delete through a link, tests only against fakes, and the house style."
+description: "The rules every change to crewrota keeps: no credential reads, a read-only main ~/.claude, no recursive delete through a link, tests only on fakes."
 sidebar:
   order: 4
   label: "Safety rules"

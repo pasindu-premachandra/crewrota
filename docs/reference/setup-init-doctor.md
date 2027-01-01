@@ -1,6 +1,6 @@
 ---
-title: "crew setup, crew init and crew doctor reference"
-description: "Reference for crew setup (the default tools, --yes, --with-hooks), crew init (the project's root .claude folder) and crew doctor (every check, its fix line and the exit code)."
+title: "crew setup, init and doctor reference"
+description: "Reference for crew setup (the default tools), crew init (the project's root .claude folder) and crew doctor (every check and its fix line)."
 sidebar:
   order: 8
   label: "Setup, init, doctor"

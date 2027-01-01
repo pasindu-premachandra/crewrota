@@ -1,6 +1,6 @@
 ---
 title: "Keep usage on your desktop with the widget"
-description: "Open the crewrota widget, a small always-on-top window with every member's usage bars, today's tokens, a warm-up button and a share button; close it, or open it at login on Windows."
+description: "Open the crewrota widget, a small always-on-top window with every member's usage bars, today's tokens, a warm-up button and a share button."
 sidebar:
   order: 5
 ---
@@ -126,3 +126,4 @@ All in your crew home (`~/.crewrota` by default):
 - [Check every member's usage](usage-and-quota.md)
 - [Usage commands, in full](../reference/usage.md)
 - [Show usage in the macOS menu bar](macos-menu-bar.md)
+- Blog post: [Share your Claude Code usage as an image](https://crewrota.pasindug.com/blog/share-claude-code-usage/)

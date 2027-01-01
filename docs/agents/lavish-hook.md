@@ -1,5 +1,5 @@
 ---
-title: "The Lavish rule the crewrota plugin adds at session start"
+title: "The Lavish rule in the crewrota plugin"
 description: "What the crewrota plugin's SessionStart hook adds to every Claude Code session, why, and how to turn it off with crew config lavish off."
 sidebar:
   order: 3

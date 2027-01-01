@@ -1,6 +1,6 @@
 ---
-title: "Test crewrota without real accounts: isolate() and the fakes"
-description: "How crewrota's tests and demo crews run with no real Claude login: isolate() and the other helpers, the fake claude and fake quota-axi with every knob, and the recipe for a demo crew."
+title: "Test crewrota without real accounts"
+description: "How crewrota's tests and demo crews run with no real Claude login: isolate(), the fake claude, the fake quota-axi and a demo crew recipe."
 sidebar:
   order: 3
   label: "Testing with the fakes"
